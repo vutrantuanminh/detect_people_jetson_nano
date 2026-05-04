@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People Counter Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #0f3460;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+
+        .header h1 {
+            font-size: 22px;
+            color: #00d4ff;
+            letter-spacing: 2px;
+        }
+
+        .header .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #4ade80;
+        }
+
+        .header .status .dot {
+            width: 10px; height: 10px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Video stream */
+        .video-panel {
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #2a2a4a;
+        }
+
+        .video-panel img {
+            width: 100%;
+            display: block;
+        }
+
+        /* Stats panel */
+        .stats-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #2a2a4a;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover { transform: translateY(-3px); }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .stat-card.in .value { color: #4ade80; }
+        .stat-card.out .value { color: #f87171; }
+        .stat-card.inside .value { color: #00d4ff; }
+
+        /* Chart */
+        .chart-panel {
+            grid-column: 1 / -1;
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .chart-panel h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        /* Events log */
+        .events-panel {
+            grid-column: 1 / -1;
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .events-panel h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .event-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .event-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid #2a2a4a;
+            font-size: 14px;
+        }
+
+        .event-item.has-image {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .event-item.has-image:hover {
+            background: #2a2a4a;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .event-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid #2a2a4a;
+            font-size: 14px;
+        }
+
+        .event-item:last-child { border-bottom: none; }
+
+        .event-item .dir-in {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .event-item .dir-out {
+            color: #f87171;
+            font-weight: bold;
+        }
+
+        .event-item .time { color: #888; }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .stats-panel {
+                flex-direction: row;
+            }
+            .stat-card .value { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>&#128100; PEOPLE COUNTER</h1>
+        <div class="status">
+            <div class="dot"></div>
+            LIVE — Jetson Nano
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Video Stream -->
+        <div class="video-panel">
+            <img id="stream" src="/video_feed" alt="Live Stream">
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-panel">
+            <div class="stat-card in">
+                <div class="label">&#x2B07; People In</div>
+                <div class="value" id="total-in">0</div>
+            </div>
+            <div class="stat-card out">
+                <div class="label">&#x2B06; People Out</div>
+                <div class="value" id="total-out">0</div>
+            </div>
+            <div class="stat-card inside">
+                <div class="label">&#128101; Currently Inside</div>
+                <div class="value" id="current-inside">0</div>
+            </div>
+        </div>
+
+        <!-- Hourly Chart -->
+        <div class="chart-panel">
+            <h3>&#128200; Hourly Statistics — Today</h3>
+            <canvas id="hourlyChart" height="100"></canvas>
+        </div>
+
+        <!-- Recent Events -->
+        <div class="events-panel">
+            <h3>&#128196; Recent Events</h3>
+            <div class="event-list" id="event-list">
+                <div class="event-item">
+                    <span class="time">Waiting for events...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Image Preview -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <script>
+        // Hourly chart
+        const ctx = document.getElementById('hourlyChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'IN',
+                        data: [],
+                        backgroundColor: 'rgba(74, 222, 128, 0.7)',
+                        borderColor: '#4ade80',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'OUT',
+                        data: [],
+                        backgroundColor: 'rgba(248, 113, 113, 0.7)',
+                        borderColor: '#f87171',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        ticks: { color: '#888' },
+                        grid: { color: '#2a2a4a' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#888' },
+                        grid: { color: '#2a2a4a' }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#e0e0e0' } }
+                }
+            }
+        });
+
+        // Poll stats every 2 seconds
+        function updateStats() {
+            fetch('/api/stats')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('total-in').textContent = data.total_in;
+                    document.getElementById('total-out').textContent = data.total_out;
+                    document.getElementById('current-inside').textContent = data.current_inside;
+                })
+                .catch(() => {});
+        }
+
+        // Poll history every 10 seconds
+        function updateHistory() {
+            fetch('/api/history')
+                .then(r => r.json())
+                .then(data => {
+                    chart.data.labels = data.map(d => d.hour + ':00');
+                    chart.data.datasets[0].data = data.map(d => d.total_in);
+                    chart.data.datasets[1].data = data.map(d => d.total_out);
+                    chart.update();
+                })
+                .catch(() => {});
+        }
+
+        // Open/Close Modal
+        function openModal(imagePath) {
+            document.getElementById('modalImage').src = imagePath;
+            document.getElementById('imageModal').style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+            document.getElementById('modalImage').src = '';
+        }
+
+        // Poll events every 5 seconds
+        function updateEvents() {
+            fetch('/api/events')
+                .then(r => r.json())
+                .then(data => {
+                    const list = document.getElementById('event-list');
+                    if (data.length === 0) return;
+                    list.innerHTML = data.map(e => {
+                        const hasImage = e.image_path && e.image_path.length > 0;
+                        const clickHandler = hasImage ? `onclick="openModal('${e.image_path}')"` : '';
+                        const camIcon = hasImage ? ' &#128247;' : '';
+                        const itemClass = hasImage ? 'event-item has-image' : 'event-item';
+                        
+                        return '<div class="' + itemClass + '" ' + clickHandler + '>' +
+                            '<span class="time">' + e.datetime + camIcon + '</span>' +
+                            '<span class="dir-' + e.direction.toLowerCase() + '">' +
+                            (e.direction === 'IN' ? '&#x2B07; ' : '&#x2B06; ') +
+                            e.direction + '</span>' +
+                            '<span>Inside: ' + e.current_inside + '</span>' +
+                            '</div>';
+                    }).join('');
+                })
+                .catch(() => {});
+        }
+
+        // Start polling - optimized to reduce bandwidth
+        setInterval(updateStats, 4000);
+        setInterval(updateHistory, 20000);
+        setInterval(updateEvents, 8000);
+
+        // Initial load
+        updateStats();
+        updateHistory();
+        updateEvents();
+    </script>
+</body>
+</html>

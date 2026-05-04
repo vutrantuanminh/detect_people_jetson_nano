@@ -1,0 +1,6 @@
+# People In/Out Counter — Jetson Nano
+# Requirements (packages not pre-installed on Jetson Nano)
+flask==2.0.3
+scipy
+requests
+pillow

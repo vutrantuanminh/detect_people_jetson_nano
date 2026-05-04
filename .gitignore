@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environment
+.env
+.venv
+venv/
+ENV/
+env/
+
+# Database
+*.db
+*.sqlite3
+
+# YOLOv5 models/weights
+yolov5/
+*.pt
+
+# Dashboard / Web
+dashboard/static/images/events/*.jpg
+!dashboard/static/images/events/.gitkeep
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# MacOS
+.DS_Store
