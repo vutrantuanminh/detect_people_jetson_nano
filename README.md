@@ -1,59 +1,54 @@
 # People In/Out Counter — Jetson Nano
 
-Hệ thống đếm số người vào/ra sử dụng AI (YOLOv5) chạy trên phần cứng NVIDIA Jetson Nano. 
-Hệ thống sử dụng camera để phát hiện người, tracking theo thời gian thực (Centroid Tracker), và đếm số lượng người khi đi qua một vạch ảo (Virtual Line). Ngoài ra, hệ thống còn cung cấp một Dashboard Web bằng Flask để theo dõi trực tiếp camera và thống kê số liệu.
+An AI-powered system for counting people coming in and out, running on NVIDIA Jetson Nano hardware.
+The system uses a camera to detect people, tracks them in real-time (Centroid Tracker), and counts the number of people crossing a virtual line. Additionally, it provides a Flask-based Web Dashboard for live camera monitoring and statistics viewing.
 
-## Các tính năng chính
+## Key Features
 
-- **Phát hiện người (Person Detection):** Tối ưu hóa YOLOv5 (yolov5n.pt) để chạy mượt trên Jetson Nano.
-- **Theo dõi đối tượng (Object Tracking):** Sử dụng thuật toán Centroid Tracker để theo dõi di chuyển của từng người trong khung hình.
-- **Đếm lượt Vào/Ra:** Thiết lập vạch ranh giới (có thể chọn chiều dọc hoặc ngang) để đếm chính xác lượt người đi qua.
-- **Web Dashboard:** Giám sát camera trực tiếp qua MJPEG stream và xem thống kê thời gian thực (sử dụng Flask).
-- **Lưu trữ dữ liệu:** Lưu lại số liệu thống kê vào SQLite Database, bao gồm cả hình ảnh lúc xảy ra sự kiện đi qua vạch.
-- **Cảnh báo Telegram (Tuỳ chọn):** Gửi thông báo đến Telegram khi có lượt vào/ra mới.
+- **Person Detection:** Optimized YOLOv5 (`yolov5n.pt`) to run smoothly on Jetson Nano.
+- **Object Tracking:** Uses the Centroid Tracker algorithm to track the movement of each person in the frame.
+- **In/Out Counting:** Sets a boundary line (can be vertical or horizontal) to accurately count people crossing it.
+- **Web Dashboard:** Monitors the camera live via MJPEG stream and views real-time statistics (using Flask).
+- **Data Storage:** Saves statistics to an SQLite Database, including captured images when a crossing event occurs.
 
-## Cấu trúc thư mục
+## Directory Structure
 
-- `main.py`: Chạy luồng chính của chương trình (xử lý camera, AI inference, đếm người).
-- `config.py`: File cấu hình các tham số quan trọng (Camera, Model, Line Position, Dashboard, v.v).
-- `detector.py`: Class xử lý model YOLOv5 để detect object.
-- `tracker.py`: Class xử lý Centroid Tracker gán ID cho người được detect.
-- `counter.py`: Logic xử lý cắt ngang vạch để đếm lượt Vào/Ra.
-- `database.py`: Xử lý lưu trữ SQLite (thống kê và log event).
-- `dashboard/`: Chứa mã nguồn cho Web Dashboard (Flask, HTML, CSS, lưu trữ hình ảnh).
-  - `static/images/events/`: Thư mục lưu các ảnh chụp khi có sự kiện (đã được giữ lại trên Git).
+- `main.py`: The main program loop (handles camera, AI inference, and people counting).
+- `config.py`: Configuration file for important parameters (Camera, Model, Line Position, Dashboard, etc.).
+- `detector.py`: Class that handles the YOLOv5 model for object detection.
+- `tracker.py`: Class that handles the Centroid Tracker to assign IDs to detected persons.
+- `counter.py`: Logic for handling line crossing to count In/Out events.
+- `database.py`: Handles SQLite storage (statistics and event logs).
+- `dashboard/`: Contains the source code for the Web Dashboard (Flask, HTML, CSS, image storage).
+  - `static/images/events/`: Directory to store images captured during events.
 
-## Hướng dẫn cài đặt
+## Installation Guide
 
-### Yêu cầu phần cứng
+### Hardware Requirements
 - NVIDIA Jetson Nano (2GB/4GB)
-- USB Camera hoặc Video file có sẵn.
+- USB Camera or an available Video file.
 
-### Cài đặt môi trường
-Đảm bảo bạn đã cài đặt các thư viện yêu cầu:
+### Environment Setup
+Make sure you have installed the required libraries:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-*(Lưu ý: Bạn cũng cần tải model `yolov5n.pt` và cấu hình thư mục YOLOv5 theo file `config.py`)*
+*(Note: You also need to download the `yolov5n.pt` model and configure the YOLOv5 directory in the `config.py` file)*
 
-## Hướng dẫn sử dụng
+## Usage Guide
 
-Khởi chạy hệ thống và bật Dashboard:
+Start the system and enable the Dashboard:
 
 ```bash
 python3 main.py --dashboard
 ```
 
-Sau khi chạy thành công, bạn có thể truy cập vào Web Dashboard ở địa chỉ: `http://<IP_CUA_MAY>:5000` (hoặc `http://localhost:5000`).
+Once running successfully, you can access the Web Dashboard at: `http://<YOUR_MACHINE_IP>:5000` (or `http://localhost:5000`).
 
-Các tham số có thể tuỳ chỉnh khác trong `config.py` bao gồm:
-- Vị trí camera, độ phân giải
-- Hướng vạch kẻ `LINE_AXIS` (dọc `x` hoặc ngang `y`), vị trí `LINE_POSITION`
-- Thông số AI (`CONFIDENCE_THRESHOLD`, `DEVICE`)
-- Ngưỡng Tracking (`MAX_DISAPPEARED`, `MAX_MATCH_DISTANCE`)
-
-## Cấu hình Git
-
-Dự án đã có sẵn file `.gitignore` để loại bỏ các file tạm, database và ảnh sinh ra trong quá trình hệ thống hoạt động (`dashboard/static/images/events/*.jpg`), nhưng vẫn giữ nguyên vẹn cấu trúc thư mục.
+Other customizable parameters in `config.py` include:
+- Camera source, frame resolution
+- Line orientation `LINE_AXIS` (vertical `x` or horizontal `y`), line position `LINE_POSITION`
+- AI parameters (`CONFIDENCE_THRESHOLD`, `DEVICE`)
+- Tracking thresholds (`MAX_DISAPPEARED`, `MAX_MATCH_DISTANCE`)
