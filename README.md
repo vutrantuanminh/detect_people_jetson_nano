@@ -37,18 +37,4 @@ pip install -r requirements.txt
 
 *(Note: You also need to download the `yolov5n.pt` model and configure the YOLOv5 directory in the `config.py` file)*
 
-## Usage Guide
 
-Start the system and enable the Dashboard:
-
-```bash
-python3 main.py --dashboard
-```
-
-Once running successfully, you can access the Web Dashboard at: `http://<YOUR_MACHINE_IP>:5000` (or `http://localhost:5000`).
-
-Other customizable parameters in `config.py` include:
-- Camera source, frame resolution
-- Line orientation `LINE_AXIS` (vertical `x` or horizontal `y`), line position `LINE_POSITION`
-- AI parameters (`CONFIDENCE_THRESHOLD`, `DEVICE`)
-- Tracking thresholds (`MAX_DISAPPEARED`, `MAX_MATCH_DISTANCE`)
